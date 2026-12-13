@@ -1,74 +1,70 @@
 # PROJECT ZERO: Respiratory Sound Classifier for COPD
 
-![Python](https://img.shields.io/badge/Python-3.9-blue.svg)
-![PyTorch](https://img.shields.io/badge/PyTorch-2.0-orange.svg)
-![FastAPI](https://img.shields.io/badge/FastAPI-0.95-green.svg)
-![Docker](https://img.shields.io/badge/Docker-20.10-blueviolet.svg)
+![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
+![PyTorch](https://img.shields.io/badge/PyTorch-2.x-orange.svg)
+![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-green.svg)
+![Docker](https://img.shields.io/badge/Docker-Containerized-blueviolet.svg)
 
-&#x20;    &#x20;
-
-This repository documents the development of an end-to-end Machine Learning system for classifying respiratory diseases from audio recordings, with a focus on early detection of biomarkers associated with COPD exacerbations.
+An end-to-end machine learning system and containerized REST microservice for classifying respiratory conditions from lung audio recordings, designed to support early detection of biomarkers associated with COPD exacerbations.
 
 ---
 
-## 🩸 1. Problem & Mission
+## 1. Problem & Mission
 
-Chronic Obstructive Pulmonary Disease (COPD) is one of the leading causes of global morbidity and mortality. Acute exacerbations often require hospitalization and are typically preceded by subtle changes in respiratory sounds such as wheezes and crackles.
+Chronic Obstructive Pulmonary Disease (COPD) is one of the leading causes of global morbidity and mortality. Acute exacerbations often require hospitalization and are frequently preceded by subtle acoustic changes such as wheezes and crackles.
 
-> 🎯 **Mission:** Develop an intelligent system that analyzes respiratory recordings to predict respiratory conditions and act as an early warning system for COPD patients.
-
----
-
-## 🧠 2. Solution Architecture
-
-The system is deployed as a containerized API using Docker and FastAPI. The pipeline follows this flow:
-
-**User** → `audio.wav` → `FastAPI endpoint` → `Preprocessing` → `2D-CNN EfficientNet-B0` → `Prediction JSON`
+> **Mission:** Build an automated audio analysis pipeline that processes respiratory recordings and serves predictions through a production-ready API.
 
 ---
 
-## 📊 3. Final Model Results
+## 2. Solution Architecture
 
-Three models were trained and compared:
+The classifier is served via a containerized **FastAPI** and **PyTorch** microservice:
 
-- 🌟 **Random Forest** using MFCC features (baseline)
-- 🛠️ **1D-CNN** on raw audio signals
-- 🧠 **2D-CNN** with transfer learning on spectrograms (final model)
+**Client** → `audio.wav` → `FastAPI (/predict)` → `Mel-Spectrogram Preprocessing (librosa)` → `2D-CNN EfficientNet-B0` → `JSON Prediction`
+
+---
+
+## 3. Model Comparison & Results
+
+Three modeling approaches were trained and evaluated on the respiratory sound dataset:
+
+- **Random Forest** using MFCC features (tabular baseline)
+- **1D-CNN** directly on raw audio waveforms
+- **2D-CNN (Transfer Learning — EfficientNet-B0)** on Mel-spectrogram representations (winning model)
 
 ### Comparison Table
 
-| Model                        | Weighted F1-Score | Accuracy | Recall (Healthy) | Recall (Pneumonia) |
-| ---------------------------- | ----------------- | -------- | ---------------- | ------------------ |
-| Random Forest (Baseline)     | 0.89              | 0.91     | 0.36             | 0.44               |
-| 1D-CNN (Regularized)         | 0.84              | 0.86     | 0.41             | 0.14               |
-| ✅ 2D-CNN (Transfer Learning) | **0.91**          | **0.91** | **0.66**         | **0.66**           |
+| Model | Weighted F1-Score | Accuracy | Recall (Healthy) | Recall (Pneumonia) |
+| --- | --- | --- | --- | --- |
+| Random Forest (Baseline) | 0.89 | 0.91 | 0.36 | 0.44 |
+| 1D-CNN (Regularized) | 0.84 | 0.86 | 0.41 | 0.14 |
+| **2D-CNN (Transfer Learning)** | **0.91** | **0.91** | **0.66** | **0.66** |
 
-### Visualizations
+### Winning Model Visualizations
 
-### Matriz de Confusión del Modelo Ganador
-![Matriz de Confusión del 2D-CNN](assets/cnn_confusion_matrix.png)
+#### Confusion Matrix (2D-CNN)
+![Winning Model Confusion Matrix](assets/cnn_confusion_matrix.png)
 
-### Curvas ROC-AUC del Modelo Ganador
-![Curvas ROC-AUC del 2D-CNN](assets/roc_auc_curve.png)
+#### ROC-AUC Curves (2D-CNN)
+![Winning Model ROC-AUC Curves](assets/roc_auc_curve.png)
 
 ---
 
-## 🚀 4. Deploy with Docker
-
-This project is deployed as a RESTful microservice.
+## 4. Deploy with Docker
 
 ### Requirements
 
-- Python 3.9
+- Python 3.9+
 - Docker
 - Git
 
-### Steps
+### Quickstart
 
 ```bash
 # 1. Clone the repository
 git clone https://github.com/GabrielSMurillo/proyecto-cero-epoc.git
-cd proyecto_cero
+cd proyecto-cero-epoc
 
 # 2. Build the Docker image
 docker build -t respiratory-classifier .
@@ -77,10 +73,10 @@ docker build -t respiratory-classifier .
 docker run -p 8000:8000 respiratory-classifier
 ```
 
-### API Access
+### API Usage
 
-- Swagger UI: [http://localhost:8000/docs](http://localhost:8000/docs)
-- Curl:
+- Interactive Swagger UI: `http://localhost:8000/docs`
+- Prediction request:
 
 ```bash
 curl -X POST -F "audio_file=@path/to/file.wav" http://localhost:8000/predict
@@ -88,51 +84,48 @@ curl -X POST -F "audio_file=@path/to/file.wav" http://localhost:8000/predict
 
 ---
 
-## 🧪 5. Repository Structure
+## 5. Repository Structure
 
-## 🔬 5. Repository Structure (Updated)
-
+```text
+proyecto-cero-epoc/
+├── assets/                  # Confusion matrix & ROC-AUC figures
+├── models/                  # Trained checkpoints (.pth) and label encoder (.joblib)
+├── notebooks/               # Jupyter notebooks (EDA, baseline, 1D-CNN, 2D-CNN, comparison)
+├── report/                  # Project report (proyect_zero_copd.pdf)
+├── src/                     # Data loading, feature extraction, training, inference modules
+├── api.py                   # FastAPI application entrypoint
+├── test_api.py              # API smoke-test client script
+├── Dockerfile               # Multi-stage container build
+├── .dockerignore
+├── .gitignore
+├── requirements.txt
+└── README.md
 ```
-proyecto_cero/
-├── assets/                      # Visual assets (confusion matrix, model diagrams, etc.)
-├── models/                      # Trained models (.pth / .joblib)
-├── notebooks/                   # Jupyter notebooks for EDA, training, evaluation
-├── src/                         # Core modules for training, inference, preprocessing
-├── .dockerignore                # Docker ignore config
-├── .gitignore                   # Git ignore config
-├── Dockerfile                   # Docker configuration for building the image
-├── README.md                    # Project documentation
-├── api.py                       # FastAPI app definition
-├── test_api.py                  # Test script for the FastAPI endpoint
-├── requirements.txt             # Python dependencies
-```
-
 
 ---
 
-## 🔬 6. Experimentation & Reproducibility
+## 6. Local Development & Reproducibility
 
 ```bash
 # Create virtual environment
-python -m venv venv
-source venv/bin/activate  # or venv\Scripts\activate on Windows
+python3 -m venv .venv
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 
 # Install dependencies
 pip install -r requirements.txt
+
+# Run API locally
+uvicorn api:app --reload
 ```
 
-Check `/notebooks` to reproduce the full flow of EDA, training, and evaluation.
+See `notebooks/` (`01_EDA_and_Feature_Engineering.ipynb` through `05_Model_Comparison_and_Conclusion.ipynb`) for the complete experimentation workflow.
 
 ---
 
-## 📧 Contact
+## Contact
 
-**Gabriel Santiago Murillo Barragán**\
-Med Student | Biomedical Engineer\
-Universidad de los Andes\
-📧 [gabrielsmurillo@uniandes.edu.co](mailto\:gabrielsmurillo@uniandes.edu.co)
-
----
-
-> 🧠 This project is a proof of concept for smart home monitoring of respiratory conditions. Future work includes integration with wearable devices and Explainable AI (XAI).
-
+**Gabriel Santiago Murillo Barragán** · AI & Data Engineer  
+- Portfolio: [portfolio-gabriel-murillo.vercel.app](https://portfolio-gabriel-murillo.vercel.app)
+- LinkedIn: [linkedin.com/in/gabriel-santiago-murillo01](https://www.linkedin.com/in/gabriel-santiago-murillo01/)
+- GitHub: [github.com/GabrielSMurillo](https://github.com/GabrielSMurillo)
+- Email: [santiagomurillob@gmail.com](mailto:santiagomurillob@gmail.com)
