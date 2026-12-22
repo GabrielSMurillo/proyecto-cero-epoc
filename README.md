@@ -1,5 +1,6 @@
 # PROJECT ZERO: Respiratory Sound Classifier for COPD
 
+[![CI](https://github.com/GabrielSMurillo/proyecto-cero-epoc/actions/workflows/ci.yml/badge.svg)](https://github.com/GabrielSMurillo/proyecto-cero-epoc/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.9+-blue.svg)
 ![PyTorch](https://img.shields.io/badge/PyTorch-2.x-orange.svg)
 ![FastAPI](https://img.shields.io/badge/FastAPI-0.95+-green.svg)
