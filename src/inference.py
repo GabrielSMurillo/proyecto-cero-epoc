@@ -1,15 +1,18 @@
 # src/inference.py
 
-import torch
-import torch.nn as nn
-import torchvision.transforms as transforms
-from torchvision.models import efficientnet_b0
+from pathlib import Path
+
+import joblib
 import librosa
 import numpy as np
-from pathlib import Path
-import joblib
+import torch
+
 # En src/inference.py, al principio del archivo o donde tengas tus importaciones.
 from PIL import Image
+from torch import nn
+from torchvision import transforms
+from torchvision.models import efficientnet_b0
+
 
 class SpectrogramPredictor:
     """
@@ -57,7 +60,9 @@ class SpectrogramPredictor:
         
         # Convertir a imagen RGB compatible con PIL
         # Normalizar a 0-255 y convertir a 3 canales
-        from PIL import Image
+        import matplotlib
+
+        matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         
         fig = plt.figure(figsize=(4, 4), frameon=False)
